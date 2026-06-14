@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "repo-scope review report",
+  "description": "Structured-first output. The prose review is rendered from this.",
+  "type": "object",
+  "required": ["user", "methodology_version", "per_repo", "cross_repo", "overall"],
+  "properties": {
+    "user": { "type": "string" },
+    "methodology_version": { "type": "string" },
+    "scope": {
+      "type": "object",
+      "description": "What was actually fetched and read.",
+      "properties": {
+        "repos_reviewed": { "type": "array", "items": { "type": "string" } },
+        "repos_dropped_for_budget": { "type": "array", "items": { "type": "string" } },
+        "est_tokens": { "type": "integer" }
+      }
+    },
+    "per_repo": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["full_name", "what_it_is", "depth_signal", "quality_read"],
+        "properties": {
+          "full_name": { "type": "string" },
+          "what_it_is": { "type": "string" },
+          "architecture": { "type": "string" },
+          "depth_signal": {
+            "type": "object",
+            "properties": {
+              "has_tests": { "type": "boolean" },
+              "has_docs": { "type": "boolean" },
+              "has_decision_log": { "type": "boolean" },
+              "notes": { "type": "string" }
+            }
+          },
+          "notable_patterns": { "type": "array", "items": { "type": "string" } },
+          "quality_read": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": ["deep", "substantial", "one-off", "experiment", "fork-like", "abandoned"]
+          }
+        }
+      }
+    },
+    "cross_repo": {
+      "type": "object",
+      "properties": {
+        "recurring_architecture": { "type": "array", "items": { "type": "string" } },
+        "reuse_vs_oneoff": { "type": "string" },
+        "range": { "type": "string" },
+        "trajectory": { "type": "string" },
+        "strengths": { "type": "array", "items": { "type": "string" } },
+        "gaps": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "overall": {
+      "type": "object",
+      "required": ["engineer_read"],
+      "properties": {
+        "engineer_read": { "type": "string" },
+        "headline": { "type": "string" }
+      }
+    }
+  }
+}
