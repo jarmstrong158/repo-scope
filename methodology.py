@@ -17,7 +17,7 @@ import posixpath
 
 # Bump this (and document in METHODOLOGY.md) whenever the ignore-list, keep
 # logic, or ratios change. It is mixed into the confirmation token.
-METHODOLOGY_VERSION = "1"
+METHODOLOGY_VERSION = "2"
 
 # ---------------------------------------------------------------------------
 # Ignore-list (frozen). Paths matching these are NOT counted toward the estimate
@@ -76,8 +76,9 @@ IGNORE_GLOBS = (
 )
 
 # Data files over this byte threshold are treated as generated/bulk and ignored,
-# even if their extension would otherwise be kept.
-DATA_GLOBS = ("*.json", "*.csv", "*.tsv", "*.xml", "*.yaml", "*.yml", "*.ndjson")
+# even if their extension would otherwise be kept. *.jsonl/*.ndjson are the common
+# ML training/eval dataset formats and dominate estimates when not thresholded.
+DATA_GLOBS = ("*.json", "*.jsonl", "*.ndjson", "*.csv", "*.tsv", "*.xml", "*.yaml", "*.yml")
 DATA_SIZE_THRESHOLD = 200_000  # 200 KB
 
 # ---------------------------------------------------------------------------

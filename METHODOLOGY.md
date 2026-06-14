@@ -22,7 +22,8 @@ under one version cannot authorize a fetch under another.
    - **Minified/generated:** `*.min.js`, `*.min.css`, `*.map`, `*.bundle.js`.
    - **Binaries/media/archives:** images, av, fonts, archives, compiled objects,
      databases (full list in `methodology.py`).
-   - **Bulk data:** `*.json/csv/tsv/xml/yaml/yml/ndjson` **over 200 KB**.
+   - **Bulk data:** `*.json/jsonl/ndjson/csv/tsv/xml/yaml/yml` **over 200 KB**
+     (`*.jsonl`/`*.ndjson` are the common ML training/eval dataset formats).
 3. **Keep-set** = everything else: source, README/docs, config, tests.
 4. **Size it:** `est_tokens ≈ bytes / ratio`, summed over the keep-set.
    - Code: **3.6** chars/token.
@@ -43,4 +44,8 @@ under one version cannot authorize a fetch under another.
 
 ## Changelog
 
+- **v2** — add `*.jsonl` and `*.ndjson` to the size-thresholded bulk-data list.
+  Large fine-tuning datasets (e.g. `finetune/dataset.jsonl`) were dominating
+  estimates — in one repo, 95% of a 2.15M-token estimate was two `.jsonl`
+  datasets rather than reviewable source.
 - **v1** — initial frozen methodology.
