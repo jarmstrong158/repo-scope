@@ -24,7 +24,7 @@ import sys
 
 from lib import emit, gh_api, scope_token, _die
 from methodology import (
-    METHODOLOGY_VERSION, DEFAULT_BUDGET, is_ignored, estimate_tokens,
+    METHODOLOGY_VERSION, DEFAULT_BUDGET, is_ignored, estimate_tokens, diagnose,
 )
 
 
@@ -41,9 +41,7 @@ def estimate_repo(full_name: str) -> dict:
     if isinstance(tree, dict) and tree.get("message"):
         _die(f"GitHub: {tree['message']} ({full_name})")
     truncated = bool(tree.get("truncated"))
-    kept_files = 0
-    kept_bytes = 0
-    est_tokens = 0
+    kept: list[tuple[str, int, int]] = []
     for node in tree.get("tree", []):
         if node.get("type") != "blob":
             continue
@@ -51,16 +49,18 @@ def estimate_repo(full_name: str) -> dict:
         size = node.get("size", 0)
         if is_ignored(path, size):
             continue
-        kept_files += 1
-        kept_bytes += size
-        est_tokens += estimate_tokens(path, size)
+        kept.append((path, size, estimate_tokens(path, size)))
+    est_tokens = sum(t for _, _, t in kept)
+    diag = diagnose(kept, est_tokens)
     return {
         "full_name": full_name,
         "default_branch": branch,
-        "kept_files": kept_files,
-        "kept_bytes": kept_bytes,
+        "kept_files": len(kept),
+        "kept_bytes": sum(b for _, b, _ in kept),
         "est_tokens": est_tokens,
         "tree_truncated": truncated,
+        "largest_files": diag["largest_files"],
+        "flags": diag["flags"],
     }
 
 
@@ -88,6 +88,13 @@ def estimate(user: str, repos: list[str], budget: int) -> dict:
             "confirm_token": scope_token(user, chosen_names),
         }
 
+    # Roll repo-level flags up so the gate can surface "why expensive" without
+    # re-scanning. Diagnostic only — does not affect the estimate or the token.
+    flagged = [
+        {"full_name": r["full_name"], "flags": r["flags"]}
+        for r in per_repo if r["flags"]
+    ]
+
     return {
         "ok": True,
         "user": user,
@@ -98,6 +105,7 @@ def estimate(user: str, repos: list[str], budget: int) -> dict:
         "over_budget": over,
         "confirm_token": scope_token(user, repos),
         "proposed_scope": proposed,
+        "diagnostics": {"flagged_repos": flagged},
     }
 
 

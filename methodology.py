@@ -102,8 +102,57 @@ PROSE_GLOBS = ("*.md", "*.markdown", "*.rst", "*.txt", "*.adoc")
 DEFAULT_BUDGET = 150_000
 
 
+# ---------------------------------------------------------------------------
+# Diagnostics (NOT part of the frozen estimate, NOT mixed into the confirm token).
+# These only explain WHY a repo is expensive — they never change the estimate or
+# exclude anything. Tuning them is a normal change, not a methodology version bump,
+# because the token a fetch is gated on does not depend on them.
+# ---------------------------------------------------------------------------
+
+DIAG_TOPN = 5                  # how many largest kept files to report per repo
+DIAG_DOMINANT_SHARE = 0.40     # flag when the single largest kept file is >= this
+DIAG_MIN_REPO_TOKENS = 20_000  # ...and the repo is at least this big (suppress noise)
+
+# When a dominant file has one of these extensions it is usually bulk/generated
+# data rather than reviewable source — a hint the ignore-list may need a versioned
+# bump (this is exactly how *.jsonl was caught and added in v2).
+DIAG_SUSPICIOUS_EXTS = (
+    ".jsonl", ".ndjson", ".json", ".csv", ".tsv", ".txt", ".sql",
+    ".geojson", ".ipynb", ".log", ".xml", ".yaml", ".yml", ".parquet", ".sqlite",
+)
+
+
 def _basename(path: str) -> str:
     return posixpath.basename(path)
+
+
+def diagnose(kept: list[tuple[str, int, int]], repo_tokens: int) -> dict:
+    """Given kept (path, bytes, tokens) tuples and the repo total, return the
+    largest files and a 'dominated' flag explaining an inflated estimate.
+    Purely informational — does not affect the estimate."""
+    ranked = sorted(kept, key=lambda t: t[2], reverse=True)
+    largest = [
+        {
+            "path": p,
+            "bytes": b,
+            "est_tokens": t,
+            "pct_of_repo": round(100 * t / repo_tokens, 1) if repo_tokens else 0.0,
+        }
+        for p, b, t in ranked[:DIAG_TOPN]
+    ]
+    flags: list[str] = []
+    if ranked and repo_tokens >= DIAG_MIN_REPO_TOKENS:
+        top_path, _top_bytes, top_tokens = ranked[0]
+        if top_tokens >= DIAG_DOMINANT_SHARE * repo_tokens:
+            ext = posixpath.splitext(top_path)[1].lower()
+            hint = ("looks like bulk/generated data - candidate for an ignore-list "
+                    "bump (versioned)" if ext in DIAG_SUSPICIOUS_EXTS
+                    else "a single very large source file")
+            flags.append(
+                f"dominated: {round(100 * top_tokens / repo_tokens)}% of this "
+                f"estimate is '{top_path}' ({hint})"
+            )
+    return {"largest_files": largest, "flags": flags}
 
 
 def is_ignored(path: str, size: int) -> bool:

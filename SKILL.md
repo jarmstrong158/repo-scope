@@ -58,6 +58,14 @@ Present the per-repo and total estimate plainly. Then **wait**.
   reduced estimate) and let the user accept it, edit it, or raise `--budget`. Each
   distinct repo set has its own `confirm_token` — use the one for the set the user
   actually approves.
+- **If `diagnostics.flagged_repos` is non-empty: surface it before asking.** A flag
+  means one or a few large files dominate that repo's estimate — quote the file
+  path and its share (from the repo's `flags` / `largest_files`) so the cost is
+  explained, not just stated. Then offer the obvious choices: drop that repo from
+  the scope, or — if the dominating file is bulk/generated data the ignore-list
+  doesn't cover yet — flag it as a candidate for a versioned ignore-list bump
+  (see METHODOLOGY.md). Do **not** silently exclude the file from this run; the
+  estimate is frozen, and ad-hoc exclusion would break cross-profile comparability.
 
 Do not proceed without a clear yes. Nothing is on disk yet; an abort here costs
 nothing.
