@@ -120,6 +120,26 @@ cp -r ./repo-scope ~/.claude/skills/repo-scope
 
 Then invoke it from Claude Code with natural language — see below.
 
+> **Note — the installed skill is a COPY, and copies drift.** `cp -r` / `Copy-Item`
+> snapshots the repo; the installed skill does not track later commits. Because the
+> whole point of this tool is that an estimate means the *same thing* every run, a
+> stale copy is a real hazard: it can price a profile under an older ignore-list and
+> mint a `confirm_token` under an older `METHODOLOGY_VERSION`. **Re-run the copy after
+> every methodology change**, or symlink instead so there is one source of truth:
+>
+> ```powershell
+> # PowerShell, as Administrator (or with Developer Mode enabled)
+> New-Item -ItemType SymbolicLink -Path $env:USERPROFILE\.claude\skills\repo-scope -Target (Resolve-Path .)
+> ```
+> ```bash
+> ln -s "$(pwd)" ~/.claude/skills/repo-scope
+> ```
+>
+> To check an existing install for drift:
+> ```bash
+> diff -r --exclude=.git --exclude=__pycache__ . ~/.claude/skills/repo-scope
+> ```
+
 ---
 
 ## Usage

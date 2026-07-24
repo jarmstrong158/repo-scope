@@ -1,4 +1,4 @@
-# Estimate methodology (FROZEN — v1)
+# Estimate methodology (FROZEN — v2)
 
 The estimate doesn't need to be *perfect*. It needs to be **the same rule every
 time**, so a number on one profile means the same thing as a number on another.
