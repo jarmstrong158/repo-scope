@@ -2,3 +2,11 @@ __pycache__/
 *.pyc
 .scratch/
 .DS_Store
+
+# Local working artifacts. This repo's whole claim is "zero disk footprint" —
+# nothing incidental that lands in the working dir should ever be committable.
+resume*.pdf
+resume*.docx
+unpacked*/
+*.docx
+*.pdf
